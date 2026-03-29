@@ -1,0 +1,22 @@
+# Claim extraction configuration
+# Used by eval/claim_extraction/extractor.py
+
+extractor:
+  backend: "llm"                  # 'llm' or 'rule'; fallback to 'rule' if OOM
+
+llm_extractor:
+  model_name: "meta-llama/Llama-3.1-8B-Instruct"
+  cache_dir: "${SCRATCH}/cache"
+  load_in_8bit: true              # bitsandbytes 8-bit quantization (~9GB VRAM)
+  max_new_tokens: 512
+  temperature: 0.0                # greedy for deterministic extraction
+  prompt_template_path: "eval/claim_extraction/prompts/claim_extraction_v1.txt"
+  # Max claims to extract per passage (truncate if exceeded)
+  max_claims_per_passage: 20
+  batch_size: 4
+
+rule_extractor:
+  spacy_model: "en_core_web_lg"
+  # Extract subject-predicate-object triples as atomic claims
+  min_claim_tokens: 5
+  max_claim_tokens: 40

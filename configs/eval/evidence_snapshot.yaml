@@ -1,0 +1,18 @@
+# Frozen evidence snapshot for claim labeling
+# LOCKED after first download — do not change
+# Changing this invalidates all supported/unsupported labels
+
+evidence:
+  source: "wikipedia"
+  # Wikipedia dump date — lock this before first labeling run
+  dump_date: "YYYY-MM-DD"        # FILL IN: e.g. "2026-02-01" when downloading
+  dump_url: "https://dumps.wikimedia.org/enwiki/{date}/enwiki-{date}-pages-articles.xml.bz2"
+  # Local path on scratch
+  local_path: "${SCRATCH}/evidence/wiki_{date}/"
+  # Processed (chunked, indexed) path
+  index_path: "${SCRATCH}/evidence/wiki_{date}_index/"
+  # Checksum (fill in after download)
+  sha256: "TBD"
+  # Chunk size for Wikipedia passage indexing (characters)
+  chunk_size: 400
+  chunk_overlap: 50

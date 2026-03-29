@@ -1,0 +1,15 @@
+# Tokenizer configuration — LOCKED, do not change after first run
+# Changing tokenizer invalidates all tokenized data and checkpoints.
+
+tokenizer:
+  hf_name: "EleutherAI/gpt-neox-20b"
+  vocab_size: 50432
+  # Special tokens
+  bos_token_id: 0
+  eos_token_id: 0               # GPT-NeoX uses same token for BOS/EOS
+  pad_token_id: 1
+  # Sequence packing
+  add_bos: false
+  add_eos: true
+  # Cache location on scratch (no internet on compute nodes)
+  cache_dir: "${SCRATCH}/cache"

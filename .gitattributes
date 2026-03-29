@@ -1,0 +1,23 @@
+# Enforce LF line endings on checkout (required for shell scripts on iLab Linux)
+* text=auto eol=lf
+
+# Shell scripts must always have LF
+*.sh text eol=lf
+
+# Python files
+*.py text eol=lf
+
+# YAML configs
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# Text files
+*.md text eol=lf
+*.txt text eol=lf
+*.tsv text eol=lf
+
+# Notebooks
+*.ipynb text eol=lf
+
+# Makefile
+Makefile text eol=lf

@@ -1,0 +1,14 @@
+# Contamination check configuration
+# Run BEFORE any training job to flag eval benchmark overlap with training data
+
+contamination:
+  # n-gram size for overlap detection
+  ngram_size: 13
+  # Fraction of benchmark examples that can overlap before flagging
+  overlap_threshold: 0.01        # flag if >1% of benchmark examples have n-gram overlap
+  # Benchmarks to check
+  check_benchmarks: ["truthfulqa", "triviaqa", "halueval", "factscore_entities"]
+  # Action on contaminated training doc: 'flag' (mark in manifest) or 'remove' (drop from shard)
+  action: "flag"
+  # Output: annotated manifest with contamination column
+  output_manifest: "${SCRATCH}/manifests/contamination_flags.tsv"

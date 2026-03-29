@@ -1,0 +1,12 @@
+shard_id	filename	token_count	byte_size_compressed	md5	domain_dist	year_dist	length_bucket	matched_pool_shard
+# Populated by data/download/match_subsets.py
+# Format:
+#   shard_id         — unique integer ID
+#   filename         — relative path under $SCRATCH/data/baseline/raw/
+#   token_count      — number of tokens in shard (after tokenization)
+#   byte_size_compressed — compressed file size in bytes
+#   md5              — md5 checksum of compressed file
+#   domain_dist      — JSON blob: {tld: fraction} for this shard
+#   year_dist        — JSON blob: {year: fraction} for this shard
+#   length_bucket    — median doc length bucket: short/medium/long
+#   matched_pool_shard — shard_id of corresponding Pool shard (for matched comparison)

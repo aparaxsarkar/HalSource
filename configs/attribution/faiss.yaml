@@ -1,0 +1,27 @@
+# Attribution index configuration
+
+bm25:
+  # BM25 first-pass retrieval
+  k1: 1.5
+  b: 0.75
+  top_k: 50                      # candidates per query
+  index_dir: "${SCRATCH}/indices/bm25"
+
+faiss:
+  # Dense reranking of BM25 candidates
+  embedding_model: "BAAI/bge-base-en-v1.5"
+  embedding_dim: 768
+  cache_dir: "${SCRATCH}/cache"
+  # Index type: flat L2 for small indices (<10M vecs), IVF for larger
+  index_type: "IVFFlat"
+  nlist: 1024                    # IVF clusters
+  nprobe: 64                     # clusters to search at query time
+  top_k: 10                      # final top-k after reranking
+  # GPU-accelerated search
+  use_gpu: true
+  gpu_id: 0
+  index_dir: "${SCRATCH}/indices/faiss"
+
+# Index scope: only index shards listed in the run manifest
+# (not all of DCLM — only the subset actually used for training)
+index_from_manifest: true

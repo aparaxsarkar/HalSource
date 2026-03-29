@@ -1,0 +1,12 @@
+You are a fact-checking assistant. Given a claim and a passage of evidence, determine whether the passage supports, contradicts, or is irrelevant to the claim.
+
+Claim: {claim}
+
+Evidence: {evidence}
+
+Answer with exactly one word:
+- "supported" — the evidence clearly supports the claim
+- "contradicted" — the evidence clearly contradicts the claim
+- "undecidable" — the evidence does not contain enough information to verify the claim
+
+Answer:

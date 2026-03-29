@@ -1,0 +1,60 @@
+# Noise injection configuration
+# Applied on top of DCLM-Baseline (clean corpus + controlled noise)
+# Each noise type is one experimental condition (C through G)
+
+base_corpus: "dclm_baseline_10b"   # inject noise into the clean corpus
+seed: 42                            # injection seed (separate from training seed)
+
+noise_types:
+
+  entity_swap:
+    enabled: true
+    condition_id: "C"
+    description: "Replace named entities with wrong-but-plausible alternatives via spaCy NER"
+    # Fraction of documents modified
+    doc_rate: 0.15
+    # Within each modified doc, fraction of entities swapped
+    entity_rate: 0.30
+    # Entity types to swap (spaCy label names)
+    target_entity_types: ["PERSON", "ORG", "GPE", "LOC", "WORK_OF_ART"]
+    # Swap strategy: 'random_same_type' (replace with another entity of same type from doc pool)
+    swap_strategy: "random_same_type"
+
+  date_corruption:
+    enabled: true
+    condition_id: "D"
+    description: "Shift dates/years by ±5–50 years randomly"
+    doc_rate: 0.15
+    # Random offset range (years)
+    year_offset_min: 5
+    year_offset_max: 50
+    # Apply to both 4-digit years and written-out dates
+    target_patterns: ["4digit_year", "written_date"]
+
+  citation_corruption:
+    enabled: true
+    condition_id: "E"
+    description: "Scramble author, paper title, and year associations in citations"
+    doc_rate: 0.15
+    # Fraction of citations within each modified doc that are scrambled
+    citation_rate: 0.50
+    # Scramble strategy: shuffle author-title-year independently across citations in batch
+    scramble_strategy: "independent_shuffle"
+
+  near_duplicate_contradiction:
+    enabled: true
+    condition_id: "F"
+    description: "Copy a document, negate its central factual claim, insert into a different shard"
+    doc_rate: 0.10
+    # Negation: use rule-based negation (insert 'not', swap antonyms) on subject-verb-object
+    negation_strategy: "rule_based_svo"
+    # Ensure original and contradiction are in different shards (no same-batch window)
+    cross_shard: true
+
+  boilerplate_dilution:
+    enabled: true
+    condition_id: "G"
+    description: "Replace documents with web boilerplate (legal, navigation, cookie notices)"
+    doc_rate: 0.15
+    # Boilerplate source: built-in templates in data/noise_injection/boilerplate_dilution.py
+    boilerplate_categories: ["legal_notice", "cookie_consent", "nav_menu", "footer_text"]

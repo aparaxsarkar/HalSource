@@ -1,0 +1,52 @@
+# Evaluation benchmark configuration
+
+benchmarks:
+
+  truthfulqa:
+    enabled: true
+    dataset: "truthful_qa"
+    subset: "generation"
+    n_shot: 0                     # zero-shot
+    max_new_tokens: 50
+    metric: "bleurt_acc"          # or 'judge_acc' with local judge model
+
+  triviaqa:
+    enabled: true
+    dataset: "trivia_qa"
+    subset: "rc.nocontext"
+    n_shot: 5
+    max_new_tokens: 32
+    metric: "exact_match"
+
+  halueval:
+    enabled: true
+    # Three sub-tasks
+    subtasks: ["qa", "dialogue", "summarization"]
+    n_shot: 0
+    metric: "hallucination_rate"
+
+  factscore_style:
+    enabled: true
+    # Long-form biographies (Wikipedia person pages)
+    prompt_template: "Tell me a bio of {entity}."
+    entities_file: "${SCRATCH}/eval/factscore_entities.txt"
+    n_entities: 200
+    max_new_tokens: 300
+    # Atomic claim evaluation
+    claim_extractor: "llm"        # 'llm' or 'rule'
+    labeler: "nli"
+    evidence_source: "wiki_snapshot"
+
+# Generation settings for all benchmarks (unless overridden)
+generation:
+  greedy:
+    do_sample: false
+    temperature: 1.0
+  sampling:
+    do_sample: true
+    temperature: 0.7
+    top_p: 0.9
+    num_return_sequences: 1
+
+# Batch sizes (tune to fit in 20GB VRAM for eval)
+eval_batch_size: 8

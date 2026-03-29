@@ -1,0 +1,28 @@
+# Locked decoding configurations for cascade experiments
+# Do NOT change these after first cascade run — changes invalidate comparisons.
+
+decoding:
+  greedy:
+    do_sample: false
+    temperature: 1.0
+    top_p: 1.0
+    description: "Deterministic greedy decoding"
+
+  sampling:
+    do_sample: true
+    temperature: 0.7
+    top_p: 0.9
+    seed: 42                  # overridden per run seed
+    description: "Fixed-parameter sampling for reproducibility"
+
+# Generation length for cascade experiments
+max_new_tokens: 400           # Long enough to capture multi-claim sequences
+min_new_tokens: 50            # Avoid degenerate short outputs
+
+# Cascade-specific prompt template
+prompt_template: "Tell me a detailed account of {topic}."
+
+# Topics sampled for cascade experiments
+# Mix of well-known and obscure to vary hallucination base rate
+topics_file: "${SCRATCH}/eval/cascade_topics.txt"
+n_topics: 500

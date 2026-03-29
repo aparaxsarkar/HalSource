@@ -1,0 +1,68 @@
+# ── Data artifacts (live on scratch, not in repo) ─────────────────────────────
+data/raw/
+data/processed/
+data/tokenized/
+data/downloaded/
+*.jsonl.zst
+*.jsonl.gz
+
+# ── Model checkpoints ─────────────────────────────────────────────────────────
+checkpoints/
+*.bin
+*.safetensors
+*.pt
+*.ckpt
+*.pth
+
+# ── FAISS / embedding indices ─────────────────────────────────────────────────
+*.faiss
+*.index
+embeddings/
+# Allow small test fixtures (explicitly tracked)
+!tests/fixtures/**/*.npy
+
+# ── Large numpy shards ────────────────────────────────────────────────────────
+# (exclude all .npy except small test fixtures)
+*.npy
+!tests/fixtures/**/*.npy
+
+# ── SLURM output files (write to scratch) ─────────────────────────────────────
+*.out
+*.err
+slurm-*.out
+
+# ── Experiment run outputs ────────────────────────────────────────────────────
+logs/
+runs/
+results/
+wandb/
+mlruns/
+outputs/
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.env
+.venv
+venv/
+env/
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Editor / OS ───────────────────────────────────────────────────────────────
+.DS_Store
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+
+# ── Secrets ───────────────────────────────────────────────────────────────────
+.env
+secrets.yaml
+wandb_key.txt

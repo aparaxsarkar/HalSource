@@ -1,0 +1,33 @@
+# DCLM-Pool condition — raw/unfiltered Common Crawl subset
+# 10B token budget (pilot scale)
+# Shard list recorded in manifests/dclm_pool_shards.tsv
+
+data:
+  condition: "dclm_pool"
+  description: "DCLM-Pool raw Common Crawl subset, no quality filtering"
+  source: "hf://mlfoundations/dclm-pool"       # HuggingFace dataset path
+  split: "train"
+
+  # Token budget
+  target_tokens: 10_000_000_000                 # 10B tokens
+  # Staged sub-budgets (used by submit_ablation_grid.sh)
+  staged_tokens:
+    stage1: 100_000_000                         # 100M
+    stage2: 1_000_000_000                       # 1B
+    stage3: 10_000_000_000                      # 10B
+
+  # Shard selection
+  # Populated by data/download/match_subsets.py — references manifests/
+  shard_manifest: "manifests/dclm_pool_shards.tsv"
+
+  # Local paths on scratch (set relative to $SCRATCH)
+  raw_dir: "${SCRATCH}/data/pool/raw"
+  tokenized_dir: "${SCRATCH}/data/pool/tokenized"
+
+  # Format
+  doc_field: "text"             # JSONL field containing document text
+  format: "jsonl.zst"           # Compression format of downloaded shards
+
+  # Filtering: NONE applied (this is the dirty condition)
+  quality_filter: false
+  dedup: false

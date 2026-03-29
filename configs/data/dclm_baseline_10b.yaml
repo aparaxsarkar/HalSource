@@ -1,0 +1,27 @@
+# DCLM-Baseline condition — quality-filtered, deduped subset
+# 10B token budget (pilot scale)
+# Shard list recorded in manifests/dclm_baseline_shards.tsv
+
+data:
+  condition: "dclm_baseline"
+  description: "DCLM-Baseline, quality-filtered + MinHash deduped"
+  source: "hf://mlfoundations/dclm-baseline-1.0"
+  split: "train"
+
+  target_tokens: 10_000_000_000
+  staged_tokens:
+    stage1: 100_000_000
+    stage2: 1_000_000_000
+    stage3: 10_000_000_000
+
+  shard_manifest: "manifests/dclm_baseline_shards.tsv"
+
+  raw_dir: "${SCRATCH}/data/baseline/raw"
+  tokenized_dir: "${SCRATCH}/data/baseline/tokenized"
+
+  doc_field: "text"
+  format: "jsonl.zst"
+
+  # Filtering: already applied upstream by DCLM pipeline
+  quality_filter: true          # fastText classifier (OpenWebText2 + ELI5 trained)
+  dedup: true                   # MinHash LSH, 128-band, 25-gram character signatures

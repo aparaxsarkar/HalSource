@@ -1,0 +1,27 @@
+# 1B parameter model architecture
+# Compatible with open_lm model config schema
+# Approx param count: ~1.1B (embedding + transformer blocks)
+
+model:
+  name: "open_lm_1b"
+  # Transformer dimensions
+  d_model: 2048
+  n_layers: 24
+  n_heads: 16
+  # Feed-forward
+  ffn_type: "swiglu"
+  ffn_hidden_dim: 5504          # ~ 2.7 × d_model (SwiGLU standard)
+  # Attention
+  attn_type: "grouped_query"
+  n_kv_heads: 8                 # GQA: 2:1 ratio
+  max_seq_len: 2048
+  # Normalization
+  norm_type: "rms_norm"
+  norm_eps: 1.0e-5
+  # Positional encoding
+  pos_embed_type: "rotary"
+  rotary_theta: 10000
+  # Other
+  vocab_size: 50432             # GPT-NeoX-20B tokenizer vocab size
+  tie_embeddings: false
+  dropout: 0.0

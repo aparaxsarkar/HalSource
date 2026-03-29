@@ -1,0 +1,51 @@
+# Default training configuration — 1B model, 10B tokens
+# Used for all Stage-3 (main result) runs
+
+experiment:
+  name: "placeholder"             # overridden by submit script: {condition}_{scale}_{seed}
+  seed: 42                        # overridden per run; valid values: 42, 1337
+  tags: ["causal-ablation"]       # appended by submit script
+
+model:
+  config_path: "configs/base/model_1b.yaml"
+
+data:
+  # Overridden per condition by submit script
+  train_config: "configs/data/dclm_baseline_10b.yaml"
+  tokenizer_config: "configs/data/tokenizer.yaml"
+
+training:
+  max_tokens: 10_000_000_000      # 10B; overridden per stage
+  # Batch: global_batch_tokens = batch_size_per_gpu × grad_accum × n_gpus × seq_len
+  # Target ~4M tokens/batch (standard for 1B models)
+  # 8 GPUs × 4 micro-batch × 8 grad_accum × 2048 seq = 524,288 tokens/step → ~19k steps
+  batch_size_per_gpu: 4
+  gradient_accumulation_steps: 8
+  # Optimizer
+  optimizer: "adamw"
+  learning_rate: 3.0e-4
+  lr_scheduler: "cosine"
+  warmup_tokens: 200_000_000      # 200M token warmup (~5% of 10B budget)
+  min_lr_ratio: 0.1               # decay to 10% of peak LR at end
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  eps: 1.0e-8
+  grad_clip: 1.0
+  # Precision
+  precision: "bf16"               # A4500 supports bf16
+  # Sequence
+  seq_len: 2048
+
+checkpointing:
+  save_every_steps: 1000
+  keep_last_n: 3                  # keep last 3 checkpoints (saves disk)
+  checkpoint_dir: "${SCRATCH}/checkpoints/${experiment.name}"
+
+logging:
+  log_every_steps: 50
+  eval_every_steps: 2000
+  local_log_path: "${SCRATCH}/logs/${experiment.name}.jsonl"
+  wandb_enabled: false            # set true + wandb_project to enable
+  wandb_project: "noise-hallucination"
+  mlflow_enabled: false
