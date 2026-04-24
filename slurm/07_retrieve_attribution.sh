@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=attribution
-#SBATCH --partition=gpu
+#SBATCH --partition=unlimited
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=6:00:00
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-attr.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-attr.err
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-attr.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-attr.err
 
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 # Retrieve attribution for all hallucinated claims, then classify

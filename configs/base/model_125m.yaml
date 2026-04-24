@@ -1,0 +1,21 @@
+# 125M parameter model architecture
+# d_model=768, n_layers=12 — GPT-2-small equivalent with SwiGLU + GQA
+# Approximate param count: ~124M (tie_embeddings=true saves 38M on LM head)
+
+model:
+  name: "open_lm_125m"
+  d_model: 768
+  n_layers: 12
+  n_heads: 12
+  ffn_type: "swiglu"
+  ffn_hidden_dim: 2048          # 8/3 × d_model rounded to multiple of 256
+  attn_type: "grouped_query"
+  n_kv_heads: 4                 # GQA: 3:1 ratio
+  max_seq_len: 2048
+  norm_type: "rms_norm"
+  norm_eps: 1.0e-5
+  pos_embed_type: "rotary"
+  rotary_theta: 10000
+  vocab_size: 50432
+  tie_embeddings: true          # shares input/output embeddings — saves 38M params
+  dropout: 0.0

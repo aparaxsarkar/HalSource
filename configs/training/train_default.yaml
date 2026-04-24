@@ -40,7 +40,7 @@ training:
 checkpointing:
   save_every_steps: 1000
   keep_last_n: 3                  # keep last 3 checkpoints (saves disk)
-  checkpoint_dir: "${SCRATCH}/checkpoints/${experiment.name}"
+  checkpoint_dir: "${SCRATCH}/checkpoints"
 
 logging:
   log_every_steps: 50

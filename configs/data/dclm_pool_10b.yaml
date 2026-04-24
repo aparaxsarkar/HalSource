@@ -5,7 +5,7 @@
 data:
   condition: "dclm_pool"
   description: "DCLM-Pool raw Common Crawl subset, no quality filtering"
-  source: "hf://mlfoundations/dclm-pool"       # HuggingFace dataset path
+  source: "hf://mlfoundations/dclm-baseline-1.0"  # dclm-pool not public; use baseline-1.0 as pool proxy
   split: "train"
 
   # Token budget

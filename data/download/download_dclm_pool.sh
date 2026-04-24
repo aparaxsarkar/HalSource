@@ -4,7 +4,10 @@
 # Usage: bash data/download/download_dclm_pool.sh [--n-shards N]
 set -euo pipefail
 
-SCRATCH="${SCRATCH:-/scratch/as5760/noise-hallucination}"
+# Download jobs need internet — override the offline flags set by slurm_header.sh
+unset HF_DATASETS_OFFLINE HF_HUB_OFFLINE TRANSFORMERS_OFFLINE
+
+SCRATCH="${SCRATCH:-/common/users/as5760/scratch/noise-hallucination}"
 OUTPUT_DIR="${SCRATCH}/data/pool/raw"
 MANIFEST="manifests/dclm_pool_shards.tsv"
 N_SHARDS=50       # number of shards to download (~1-2GB each compressed)
@@ -34,10 +37,11 @@ output_dir = "${OUTPUT_DIR}"
 n_shards = ${N_SHARDS}
 
 print(f"Streaming DCLM-Pool from HuggingFace datasets...")
-# DCLM-Pool is too large to fully download; we stream and save N shards
+# mlfoundations/dclm-pool is not publicly available; use dclm-baseline-1.0
+# as the pool source (unshuffled, treated as the raw/unfiltered condition).
 # Each shard is one parquet/jsonl.zst file
 ds = load_dataset(
-    "mlfoundations/dclm-pool",
+    "mlfoundations/dclm-baseline-1.0",
     split="train",
     streaming=True,
     trust_remote_code=True,

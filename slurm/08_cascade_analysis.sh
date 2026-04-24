@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=cascade
-#SBATCH --partition=gpu
+#SBATCH --partition=unlimited
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --time=4:00:00
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-cascade.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-cascade.err
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-cascade.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-cascade.err
 
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 for GENS_FILE in "${SCRATCH}"/results/*_generations.jsonl; do

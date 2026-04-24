@@ -3,7 +3,10 @@
 # Run on head node (has internet). Do NOT submit to GPU compute nodes.
 set -euo pipefail
 
-SCRATCH="${SCRATCH:-/scratch/as5760/noise-hallucination}"
+# Download jobs need internet — override the offline flags set by slurm_header.sh
+unset HF_DATASETS_OFFLINE HF_HUB_OFFLINE TRANSFORMERS_OFFLINE
+
+SCRATCH="${SCRATCH:-/common/users/as5760/scratch/noise-hallucination}"
 OUTPUT_DIR="${SCRATCH}/data/baseline/raw"
 N_SHARDS=50
 

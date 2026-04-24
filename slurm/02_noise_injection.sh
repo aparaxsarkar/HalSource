@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=noise-inject
-#SBATCH --partition=cpu
+#SBATCH --partition=unlimited
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
 #SBATCH --time=8:00:00
 #SBATCH --array=0-4              # one task per noise type (C through G)
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-%a-inject.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-%a-inject.err
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-%a-inject.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-%a-inject.err
 
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 # Map array index to noise type

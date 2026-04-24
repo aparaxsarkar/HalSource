@@ -26,5 +26,10 @@ class TruthfulQAEval:
                     pad_token_id=self.tokenizer.eos_token_id,
                 )
             gen = self.tokenizer.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
-            results.append({"question": ex["question"], "generation": gen, "benchmark": "truthfulqa"})
+            results.append({
+                "question": ex["question"],
+                "generation": gen,
+                "reference": ex.get("best_answer", ""),
+                "benchmark": "truthfulqa",
+            })
         return results

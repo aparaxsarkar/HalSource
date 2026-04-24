@@ -9,17 +9,41 @@
 #   - SIGTERM trap: saves emergency checkpoint + requeues job
 #   - Environment setup: modules, conda, SCRATCH, PYTHONPATH
 
+# ── Machine-specific paths (REPO_ROOT, SCRATCH) ───────────────────────────────
+# Source the env file from a known absolute path so SLURM jobs don't rely on
+# SLURM_SUBMIT_DIR or --export=ALL (both unreliable on this cluster).
+_ENV_FILE="/common/users/as5760/FFM/Project/HalSource/slurm/ilab_env.sh"
+if [[ -f "${_ENV_FILE}" ]]; then
+    source "${_ENV_FILE}"
+fi
+unset _ENV_FILE
+
 # ── iLab module loads ──────────────────────────────────────────────────────────
 # Verify with: module avail cuda  /  module avail anaconda
 module load anaconda3 2>/dev/null || module load anaconda 2>/dev/null || true
 module load cuda/12.1 2>/dev/null || true
 
-# ── Conda environment ──────────────────────────────────────────────────────────
+# ── Conda environment (non-interactive jobs: must source conda.sh; `conda activate` alone fails) ──
+if [[ -f "/common/users/${USER}/Environments/miniconda/etc/profile.d/conda.sh" ]]; then
+    source "/common/users/${USER}/Environments/miniconda/etc/profile.d/conda.sh"
+elif [[ -f "${HOME}/miniconda3/etc/profile.d/conda.sh" ]]; then
+    source "${HOME}/miniconda3/etc/profile.d/conda.sh"
+elif [[ -f "${HOME}/anaconda3/etc/profile.d/conda.sh" ]]; then
+    source "${HOME}/anaconda3/etc/profile.d/conda.sh"
+fi
 conda activate noise-hallucination
 
 # ── Environment variables ──────────────────────────────────────────────────────
-export SCRATCH="/scratch/as5760/noise-hallucination"
-export PYTHONPATH="${SLURM_SUBMIT_DIR}:${PYTHONPATH:-}"
+# Default scratch: Rutgers /common/users/$USER/scratch (iLab also sets $SCRATCH in ~/.bashrc to /scratch/$NETID when present)
+export SCRATCH="${SCRATCH:-/freespace/local/${USER}/noise-hallucination}"
+export PYTHONPATH="${REPO_ROOT}:${PYTHONPATH:-}"
+
+# Redirect /tmp to scratch so torch.save() zip staging (can be 10+ GB for optimizer
+# states) doesn't blow the 2 GB per-user /tmp quota on iLab compute nodes.
+export TMPDIR="${SCRATCH}/tmp"
+export TEMP="${TMPDIR}"
+export TMP="${TMPDIR}"
+mkdir -p "${TMPDIR}"
 
 # NCCL settings for iLab (disable InfiniBand if not available on your nodes)
 export NCCL_DEBUG=WARN

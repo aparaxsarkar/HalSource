@@ -2,8 +2,9 @@
 # Usage: make <target>
 # All SLURM targets submit jobs; they do not block.
 
-SCRATCH ?= /scratch/as5760/noise-hallucination
-REPO    := $(shell pwd)
+SCRATCH  ?= /freespace/local/$(USER)/noise-hallucination
+REPO     := $(shell pwd)
+SBATCH   := sbatch
 
 .PHONY: help setup download-pool download-base tokenize \
         inject-noise train-pilot train build-index eval \
@@ -32,19 +33,19 @@ setup:
 	bash environment/setup_ilab.sh
 
 download-pool:
-	sbatch slurm/01_download_data.sh --corpus pool
+	$(SBATCH) slurm/01_download_data.sh --corpus pool
 
 download-base:
-	sbatch slurm/01_download_data.sh --corpus baseline
+	$(SBATCH) slurm/01_download_data.sh --corpus baseline
 
 tokenize:
-	sbatch slurm/03_tokenize.sh
+	$(SBATCH) slurm/03_tokenize.sh
 
 inject-noise:
-	sbatch --array=0-4 slurm/02_noise_injection.sh
+	$(SBATCH) --array=0-4 slurm/02_noise_injection.sh
 
 train-pilot:
-	sbatch slurm/04_train.sh \
+	$(SBATCH) slurm/04_train.sh \
 		--train-config $(REPO)/configs/training/train_pilot.yaml \
 		--data-config  $(REPO)/configs/data/dclm_pool_10b.yaml \
 		--scratch-root $(SCRATCH)
@@ -54,16 +55,16 @@ train:
 	bash scripts/submit_ablation_grid.sh --scratch-root $(SCRATCH)
 
 build-index:
-	sbatch slurm/05_build_faiss_index.sh
+	$(SBATCH) slurm/05_build_faiss_index.sh
 
 eval:
-	sbatch slurm/06_run_eval.sh
+	$(SBATCH) slurm/06_run_eval.sh
 
 attribute:
-	sbatch slurm/07_retrieve_attribution.sh
+	$(SBATCH) slurm/07_retrieve_attribution.sh
 
 cascade:
-	sbatch slurm/08_cascade_analysis.sh
+	$(SBATCH) slurm/08_cascade_analysis.sh
 
 check-gate:
 	python scripts/check_promotion_gate.py --results-dir $(SCRATCH)/results

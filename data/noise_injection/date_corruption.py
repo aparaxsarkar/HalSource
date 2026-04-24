@@ -8,7 +8,7 @@ import re
 from .pipeline import BaseNoiseInjector
 from .registry import register
 
-_YEAR_PATTERN = re.compile(r"\b(19[5-9]\d|20[0-2]\d)\b")
+_YEAR_PATTERN = re.compile(r"\b(1[89]\d\d|20[0-3]\d)\b")
 _WRITTEN_DATE_PATTERN = re.compile(
     r"\b(January|February|March|April|May|June|July|August|"
     r"September|October|November|December)\s+\d{1,2},?\s+(19[5-9]\d|20[0-2]\d)\b"

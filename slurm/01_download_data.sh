@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=dclm-download
-#SBATCH --partition=cpu           # no GPU needed for download
+#SBATCH --partition=unlimited     # iLab: CPU-capable jobs (no GPU)
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --time=12:00:00
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-download.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-download.err
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-download.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-download.err
 
 # Usage: sbatch slurm/01_download_data.sh --corpus pool [--n-shards 50]
 #   or:  sbatch slurm/01_download_data.sh --corpus baseline
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 # Download head node has internet; compute nodes do NOT

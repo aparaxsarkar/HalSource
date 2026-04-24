@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=noise-train
-#SBATCH --partition=gpu
+#SBATCH --partition=unlimited
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=8
 #SBATCH --gres=gpu:8
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=128G
-#SBATCH --time=24:00:00
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-%x.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-%x.err
+#SBATCH --time=48:00:00
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-%x.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-%x.err
+#SBATCH --constraint="a4500"   # 20 GB VRAM; excludes A4000 (16 GB)
 #SBATCH --signal=SIGTERM@120    # send SIGTERM 120s before wall time limit
 # ──────────────────────────────────────────────────────────────────────────────
 # Usage:
@@ -40,15 +41,18 @@ while [[ $# -gt 0 ]]; do
 done
 
 # ── Environment setup ──────────────────────────────────────────────────────────
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 mkdir -p "${SCRATCH}/logs"
+cd "${SLURM_SUBMIT_DIR:-.}"
 
 # ── Launch training with torchrun + SIGTERM forwarding ────────────────────────
 echo "==> Launching training: ${EXPERIMENT_NAME} (seed=${SEED})"
 echo "    Train config: ${TRAIN_CONFIG}"
 echo "    Data config:  ${DATA_CONFIG}"
+
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 torchrun \
     --nproc_per_node=8 \

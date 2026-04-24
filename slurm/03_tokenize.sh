@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=dclm-tokenize
-#SBATCH --partition=cpu
+#SBATCH --partition=unlimited
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
-#SBATCH --time=12:00:00
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-tokenize.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-tokenize.err
+#SBATCH --time=24:00:00
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-tokenize.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-tokenize.err
 
 # Tokenize all corpora: pool, baseline, and all noise-injected variants
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 CORPORA=(

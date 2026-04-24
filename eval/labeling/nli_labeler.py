@@ -141,4 +141,67 @@ class NLILabeler:
         self,
         claim_evidence_pairs: list[tuple[str, list[tuple[str, str]]]],
     ) -> list[ClaimLabel]:
-        return [self.label_claim(claim, evidence) for claim, evidence in claim_evidence_pairs]
+        self._load()
+        # Separate out pairs that have no evidence (instant undecidable, no GPU needed)
+        results: list[ClaimLabel | None] = [None] * len(claim_evidence_pairs)
+        to_score: list[tuple[int, str, str, str]] = []  # (orig_idx, claim, passage, source)
+
+        for i, (claim, evidence) in enumerate(claim_evidence_pairs):
+            if not evidence:
+                results[i] = ClaimLabel(
+                    claim=claim, label="undecidable",
+                    entailment_score=0.0, contradiction_score=0.0,
+                    evidence_snippet="", evidence_source="",
+                )
+            else:
+                for passage_text, source_id in evidence:
+                    to_score.append((i, claim, passage_text[:2000], source_id))
+
+        # Batch NLI scoring
+        for batch_start in range(0, len(to_score), self.batch_size):
+            batch = to_score[batch_start: batch_start + self.batch_size]
+            claims_batch = [item[1] for item in batch]
+            passages_batch = [item[2] for item in batch]
+
+            enc = self._tokenizer(
+                claims_batch, passages_batch,
+                return_tensors="pt", truncation=True,
+                max_length=512, padding=True,
+            )
+            if torch.cuda.is_available():
+                enc = {k: v.cuda() for k, v in enc.items()}
+            with torch.no_grad():
+                logits = self._model(**enc).logits
+                probs = torch.softmax(logits, dim=-1).cpu().tolist()
+
+            for (orig_idx, claim, passage_trunc, source_id), prob in zip(batch, probs):
+                contra_score, _, entail_score = prob[0], prob[1], prob[2]
+                existing = results[orig_idx]
+                # Keep best (highest winning score) across passages for this claim
+                if existing is None or existing.label == "undecidable":
+                    best_entail = 0.0
+                    best_contra = 0.0
+                else:
+                    best_entail = existing.entailment_score
+                    best_contra = existing.contradiction_score
+
+                if entail_score > self.threshold_entail and entail_score > best_entail:
+                    results[orig_idx] = ClaimLabel(
+                        claim=claim, label="supported",
+                        entailment_score=entail_score, contradiction_score=contra_score,
+                        evidence_snippet=passage_trunc[:400], evidence_source=source_id,
+                    )
+                elif contra_score > self.threshold_contra and contra_score > best_contra:
+                    results[orig_idx] = ClaimLabel(
+                        claim=claim, label="contradicted",
+                        entailment_score=entail_score, contradiction_score=contra_score,
+                        evidence_snippet=passage_trunc[:400], evidence_source=source_id,
+                    )
+                elif results[orig_idx] is None:
+                    results[orig_idx] = ClaimLabel(
+                        claim=claim, label="undecidable",
+                        entailment_score=entail_score, contradiction_score=contra_score,
+                        evidence_snippet="", evidence_source="",
+                    )
+
+        return results  # type: ignore[return-value]

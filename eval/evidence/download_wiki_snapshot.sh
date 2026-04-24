@@ -4,7 +4,7 @@
 # Usage: bash eval/evidence/download_wiki_snapshot.sh [YYYY-MM-DD]
 set -euo pipefail
 
-SCRATCH="${SCRATCH:-/scratch/as5760/noise-hallucination}"
+SCRATCH="${SCRATCH:-/common/users/as5760/scratch/noise-hallucination}"
 DUMP_DATE="${1:-$(date +%Y-%m-01)}"      # default: first of current month
 DUMP_DATE_NODASH="${DUMP_DATE//-/}"       # e.g. 20260201
 OUTPUT_DIR="${SCRATCH}/evidence/wiki_${DUMP_DATE}"

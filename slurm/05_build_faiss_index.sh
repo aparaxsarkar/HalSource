@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=build-index
-#SBATCH --partition=gpu
+#SBATCH --partition=unlimited
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=6:00:00
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-index.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-index.err
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-index.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-index.err
 
 # Builds BM25 + FAISS indices for all conditions
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 CONDITIONS=("pool" "baseline" "entity_swap" "date_corruption" "citation_corruption" "near_dup" "boilerplate")

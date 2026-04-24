@@ -121,6 +121,20 @@ def main():
             if remaining <= 0:
                 break
 
+        out_path = output_dir / (shard_path.stem + ".npy")
+        if out_path.exists():
+            # Resume: count existing tokens toward budget without re-tokenizing
+            n_sequences = np.load(str(out_path), mmap_mode='r').shape[0]
+            n_tokens = n_sequences * args.seq_len
+            total_tokens_so_far += n_tokens
+            manifest_rows.append({
+                "shard": shard_path.name,
+                "output": out_path.name,
+                "n_sequences": n_sequences,
+                "n_tokens": n_tokens,
+            })
+            continue
+
         arr, n_tokens = tokenize_shard(
             str(shard_path), tokenizer, args.seq_len, max_tokens=remaining
         )
@@ -128,7 +142,6 @@ def main():
         if arr.size == 0:
             continue
 
-        out_path = output_dir / (shard_path.stem + ".npy")
         np.save(str(out_path), arr)
 
         total_tokens_so_far += n_tokens

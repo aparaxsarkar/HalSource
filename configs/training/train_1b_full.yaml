@@ -1,0 +1,45 @@
+# 1B-token training config — full-scale Stage 1
+# Continues from 100M-token pilot checkpoint (same experiment names, auto-resumes)
+# Est. ~11.5 hours on 8x A4500/A4500-Ada from step 382
+
+experiment:
+  name: "pilot_pool_1B_s42"
+  seed: 42
+  tags: ["stage1", "1b-tokens"]
+
+model:
+  config_path: "configs/base/model_1b.yaml"
+
+data:
+  train_config: "configs/data/dclm_pool_10b.yaml"
+  tokenizer_config: "configs/data/tokenizer.yaml"
+
+training:
+  max_tokens: 1_000_000_000       # 1B tokens — 3814 steps total
+  batch_size_per_gpu: 1
+  gradient_accumulation_steps: 16
+  gradient_checkpointing: true
+  optimizer: "adamw"
+  learning_rate: 3.0e-4
+  lr_scheduler: "cosine"
+  warmup_tokens: 5_000_000        # same warmup as pilot (already past this)
+  min_lr_ratio: 0.1
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  eps: 1.0e-8
+  grad_clip: 1.0
+  precision: "bf16"
+  seq_len: 2048
+
+checkpointing:
+  save_every_steps: 200
+  keep_last_n: 3
+  checkpoint_dir: "${SCRATCH}/checkpoints"
+
+logging:
+  log_every_steps: 10
+  eval_every_steps: 500
+  local_log_path: "${SCRATCH}/logs/1b_full.jsonl"
+  wandb_enabled: false
+  mlflow_enabled: false

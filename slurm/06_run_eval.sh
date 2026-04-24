@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=run-eval
-#SBATCH --partition=gpu
+#SBATCH --partition=unlimited
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:2
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=8:00:00
-#SBATCH --output=/scratch/as5760/noise-hallucination/logs/slurm-%j-eval.out
-#SBATCH --error=/scratch/as5760/noise-hallucination/logs/slurm-%j-eval.err
+#SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-eval.out
+#SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-eval.err
 
 # Run evaluation on all checkpoints found in $SCRATCH/checkpoints/
 # Usage: sbatch slurm/06_run_eval.sh [--condition pool] [--seed 42] [--scale 1000000000]
@@ -26,7 +26,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-source "$(dirname "$0")/templates/slurm_header.sh"
+source "/common/users/as5760/FFM/Project/HalSource/slurm/templates/slurm_header.sh"
 log_job_info
 
 # Find all checkpoint directories matching the pattern

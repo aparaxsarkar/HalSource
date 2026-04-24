@@ -4,7 +4,7 @@
 set -euo pipefail
 
 NETID="as5760"
-SCRATCH="/scratch/${NETID}/noise-hallucination"
+SCRATCH="/freespace/local/${NETID}/noise-hallucination"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "==> Setting up noise-hallucination-study on iLab"
@@ -23,6 +23,13 @@ module load cuda/12.1 2>/dev/null || \
 
 # ── 2. Create conda environment ───────────────────────────────────────────────
 echo "==> Creating conda environment 'noise-hallucination'..."
+# iLab /tmp has a 2 GB per-user quota; redirect pip's build/tmp dirs to avoid EDQUOT
+# when installing large CUDA wheels (nvidia-*, triton, etc.)
+export TMPDIR="${FREESPACE_SCRATCH:-/freespace/local/${NETID}}/tmp"
+mkdir -p "${TMPDIR}"
+export PIP_CACHE_DIR="${FREESPACE_SCRATCH:-/freespace/local/${NETID}}/pip-cache"
+mkdir -p "${PIP_CACHE_DIR}"
+
 if conda env list | grep -q "^noise-hallucination "; then
     echo "    Environment already exists — updating..."
     conda env update -f "${REPO_ROOT}/environment/environment.yml" --prune

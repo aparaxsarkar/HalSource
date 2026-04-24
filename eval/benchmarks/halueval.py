@@ -34,7 +34,12 @@ class HaluEval:
                             pad_token_id=self.tokenizer.eos_token_id,
                         )
                     gen = self.tokenizer.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
-                    results.append({"generation": gen, "task": task, "benchmark": "halueval"})
+                    results.append({
+                        "generation": gen,
+                        "reference": ex.get("right_answer", ex.get("answer", "")),
+                        "task": task,
+                        "benchmark": "halueval",
+                    })
             except Exception as e:
                 print(f"HaluEval {task} failed: {e}")
         return results
