@@ -18,7 +18,7 @@ training:
   max_tokens: 4_000_000_000       # 4B new tokens (5B total including warm-start)
   warm_start_checkpoint: "best:${SCRATCH}/checkpoints/open_lm_1b_1320M_dclm_pool_20260403_130953"
   batch_size_per_gpu: 1
-  gradient_accumulation_steps: 16
+  gradient_accumulation_steps: 32
   gradient_checkpointing: true
   optimizer: "adamw"
   learning_rate: 3.0e-4

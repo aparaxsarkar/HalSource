@@ -2,10 +2,10 @@
 #SBATCH --job-name=noise-train
 #SBATCH --partition=unlimited
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=8
-#SBATCH --gres=gpu:8
+#SBATCH --ntasks-per-node=4
+#SBATCH --gres=gpu:4
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=128G
+#SBATCH --mem=64G
 #SBATCH --time=48:00:00
 #SBATCH --output=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-%x.out
 #SBATCH --error=/common/users/%u/FFM/Project/HalSource/slurm-logs/slurm-%j-%x.err
@@ -55,8 +55,8 @@ echo "    Data config:  ${DATA_CONFIG}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 torchrun \
-    --nproc_per_node=8 \
-    --master_port=29500 \
+    --nproc_per_node=4 \
+    --master_port=$((29500 + SLURM_JOB_ID % 1000)) \
     training/train.py \
     --config "${TRAIN_CONFIG}" \
     --data-config "${DATA_CONFIG}" \
